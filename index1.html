@@ -1,0 +1,1208 @@
+<!doctype html>
+<html lang="th" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pirate Card Gacha</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="/_sdk/data_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Pirata+One&amp;family=Cinzel:wght@400;700&amp;display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    
+    .pirate-font { font-family: 'Pirata One', cursive; }
+    .cinzel-font { font-family: 'Cinzel', serif; }
+    
+    @keyframes float {
+      0%, 100% { transform: translateY(0px) rotate(-2deg); }
+      50% { transform: translateY(-10px) rotate(2deg); }
+    }
+    
+    @keyframes pulse-glow {
+      0%, 100% { box-shadow: 0 0 20px rgba(255, 215, 0, 0.3); }
+      50% { box-shadow: 0 0 40px rgba(255, 215, 0, 0.8); }
+    }
+    
+    @keyframes card-flip {
+      0% { transform: perspective(1000px) rotateY(0deg) scale(0.8); opacity: 0; }
+      50% { transform: perspective(1000px) rotateY(180deg) scale(1.1); }
+      100% { transform: perspective(1000px) rotateY(360deg) scale(1); opacity: 1; }
+    }
+    
+    @keyframes legendary-glow {
+      0%, 100% { 
+        box-shadow: 0 0 30px #ffd700, 0 0 60px #ffd700, 0 0 90px #ff8c00;
+        filter: brightness(1.2);
+      }
+      50% { 
+        box-shadow: 0 0 50px #ffd700, 0 0 100px #ffd700, 0 0 150px #ff8c00;
+        filter: brightness(1.5);
+      }
+    }
+    
+    @keyframes mythic-rainbow {
+      0% { filter: hue-rotate(0deg) brightness(1.3); }
+      100% { filter: hue-rotate(360deg) brightness(1.3); }
+    }
+    
+    @keyframes particles {
+      0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(-100px) rotate(720deg); opacity: 0; }
+    }
+    
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px) rotate(-1deg); }
+      75% { transform: translateX(5px) rotate(1deg); }
+    }
+    
+    @keyframes slide-up {
+      from { transform: translateY(30px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    
+    .float-animation { animation: float 3s ease-in-out infinite; }
+    .pulse-animation { animation: pulse-glow 2s ease-in-out infinite; }
+    .card-flip-animation { animation: card-flip 1s ease-out forwards; }
+    .legendary-animation { animation: legendary-glow 1.5s ease-in-out infinite; }
+    .mythic-animation { animation: mythic-rainbow 3s linear infinite; }
+    .shake-animation { animation: shake 0.5s ease-in-out; }
+    .slide-up { animation: slide-up 0.5s ease-out forwards; }
+    
+    .treasure-chest {
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    
+    .treasure-chest:hover {
+      transform: scale(1.05);
+      filter: brightness(1.2);
+    }
+    
+    .card-container {
+      perspective: 1000px;
+    }
+    
+    .rarity-common { border-color: #9ca3af; background: linear-gradient(135deg, #f3f4f6, #d1d5db); }
+    .rarity-rare { border-color: #3b82f6; background: linear-gradient(135deg, #dbeafe, #93c5fd); }
+    .rarity-epic { border-color: #8b5cf6; background: linear-gradient(135deg, #ede9fe, #c4b5fd); }
+    .rarity-legendary { border-color: #f59e0b; background: linear-gradient(135deg, #fef3c7, #fcd34d); }
+    .rarity-mythic { border-color: #ef4444; background: linear-gradient(135deg, #fee2e2, #fca5a5); }
+    
+    .nav-btn {
+      transition: all 0.3s ease;
+    }
+    
+    .nav-btn:hover {
+      transform: translateY(-2px);
+    }
+    
+    .nav-btn.active {
+      background: linear-gradient(135deg, #fbbf24, #f59e0b);
+      color: #1f2937;
+    }
+    
+    .wallet-connected {
+      background: linear-gradient(135deg, #10b981, #059669);
+    }
+    
+    .ocean-bg {
+      background: linear-gradient(180deg, #0c1929 0%, #1a365d 30%, #2c5282 60%, #1a365d 100%);
+    }
+    
+    .card-shine {
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+      animation: shine 2s infinite;
+    }
+    
+    @keyframes shine {
+      0% { left: -100%; }
+      50%, 100% { left: 100%; }
+    }
+    
+    .particle {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      background: #ffd700;
+      border-radius: 50%;
+      animation: particles 1s ease-out forwards;
+    }
+    
+    .scrollbar-thin::-webkit-scrollbar {
+      width: 6px;
+    }
+    
+    .scrollbar-thin::-webkit-scrollbar-track {
+      background: rgba(0,0,0,0.2);
+      border-radius: 3px;
+    }
+    
+    .scrollbar-thin::-webkit-scrollbar-thumb {
+      background: #fbbf24;
+      border-radius: 3px;
+    }
+  </style>
+  <style>body { box-sizing: border-box; }</style>
+ </head>
+ <body class="h-full ocean-bg text-white overflow-auto">
+  <div id="app" class="min-h-full w-full flex flex-col">
+   <!-- Header -->
+   <header class="bg-gradient-to-r from-amber-900/90 via-amber-800/90 to-amber-900/90 border-b-4 border-amber-500 px-4 py-3 shadow-2xl">
+    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
+     <h1 id="game-title" class="pirate-font text-2xl md:text-4xl text-amber-300 drop-shadow-lg">🏴‍☠️ Pirate Card Gacha</h1>
+     <div class="flex items-center gap-3 flex-wrap">
+      <!-- Wallet Status -->
+      <div id="wallet-status" class="flex items-center gap-2 bg-gray-800/80 px-4 py-2 rounded-full border-2 border-amber-500/50">
+       <div id="wallet-indicator" class="w-3 h-3 rounded-full bg-red-500"></div><span id="wallet-text" class="text-sm cinzel-font">Not Connected</span>
+      </div><!-- Connect Wallet Button --> <button id="connect-wallet" onclick="connectWallet()" class="bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-gray-900 font-bold px-4 py-2 rounded-full cinzel-font text-sm transition-all transform hover:scale-105 shadow-lg"> 🦊 Connect MetaMask </button>
+     </div>
+    </div>
+   </header><!-- Navigation -->
+   <nav class="bg-gray-900/80 border-b-2 border-amber-500/30 px-4 py-2">
+    <div class="max-w-6xl mx-auto flex justify-center gap-4">
+     <button onclick="showPage('gacha')" class="nav-btn active px-6 py-2 rounded-full cinzel-font font-bold text-sm" data-page="gacha"> 🎴 Gacha </button> <button onclick="showPage('shop')" class="nav-btn bg-gray-700 hover:bg-gray-600 px-6 py-2 rounded-full cinzel-font font-bold text-sm" data-page="shop"> 🛍️ Shop </button> <button onclick="showPage('collection')" class="nav-btn bg-gray-700 hover:bg-gray-600 px-6 py-2 rounded-full cinzel-font font-bold text-sm" data-page="collection"> 📚 Collection </button> <button onclick="showPage('sell')" class="nav-btn bg-gray-700 hover:bg-gray-600 px-6 py-2 rounded-full cinzel-font font-bold text-sm" data-page="sell"> 💰 Sell </button>
+    </div>
+   </nav><!-- Main Content -->
+   <main class="flex-1 p-4 overflow-auto">
+    <!-- Gacha Page -->
+    <div id="gacha-page" class="max-w-4xl mx-auto">
+     <!-- Stats Bar -->
+     <div class="flex flex-wrap justify-center gap-4 mb-6">
+      <div class="bg-gray-800/80 px-4 py-2 rounded-lg border border-amber-500/30">
+       <span class="text-amber-300 cinzel-font text-sm">💰 Balance: </span> <span id="balance" class="text-white font-bold">0.00 tBNB</span>
+      </div>
+      <div class="bg-gray-800/80 px-4 py-2 rounded-lg border border-amber-500/30">
+       <span class="text-amber-300 cinzel-font text-sm">🎴 Cards: </span> <span id="card-count" class="text-white font-bold">0</span>
+      </div>
+      <div class="bg-gray-800/80 px-4 py-2 rounded-lg border border-amber-500/30">
+       <span class="text-amber-300 cinzel-font text-sm">⚡ Total Power: </span> <span id="total-power" class="text-white font-bold">0</span>
+      </div>
+     </div><!-- Treasure Chest Area -->
+     <div class="text-center mb-8">
+      <div class="card-container inline-block">
+       <div id="chest-area" class="relative">
+        <!-- Treasure Chest SVG -->
+        <svg id="treasure-chest" onclick="openGacha()" class="treasure-chest float-animation w-48 h-48 md:w-64 md:h-64 mx-auto cursor-pointer" viewbox="0 0 100 80">
+         <!-- Chest Body --> <rect x="10" y="35" width="80" height="40" rx="5" fill="url(#chestGradient)" stroke="#8B4513" stroke-width="2" /> <!-- Chest Lid --> <path d="M10 35 Q50 5 90 35" fill="url(#lidGradient)" stroke="#8B4513" stroke-width="2" /> <!-- Metal Bands --> <rect x="20" y="35" width="60" height="5" fill="#ffd700" /> <rect x="20" y="50" width="60" height="3" fill="#ffd700" /> <rect x="20" y="63" width="60" height="3" fill="#ffd700" /> <!-- Lock --> <circle cx="50" cy="45" r="8" fill="#ffd700" stroke="#B8860B" stroke-width="2" /> <rect x="47" y="45" width="6" height="10" fill="#ffd700" /> <!-- Keyhole --> <circle cx="50" cy="43" r="2" fill="#1a1a1a" /> <rect x="49" y="43" width="2" height="5" fill="#1a1a1a" /> <defs>
+          <lineargradient id="chestGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+           <stop offset="0%" style="stop-color:#CD853F" />
+           <stop offset="100%" style="stop-color:#8B4513" />
+          </lineargradient>
+          <lineargradient id="lidGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+           <stop offset="0%" style="stop-color:#DEB887" />
+           <stop offset="100%" style="stop-color:#CD853F" />
+          </lineargradient>
+         </defs>
+        </svg><!-- Particles Container -->
+        <div id="particles-container" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
+       </div>
+      </div>
+      <p class="text-amber-300 cinzel-font text-lg mt-4 mb-2">Click the treasure chest to open!</p>
+      <p class="text-gray-400 text-sm">Cost: 0.001 tBNB per pull</p><!-- Gacha Button --> <button id="gacha-button" onclick="openGacha()" class="mt-4 bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 hover:from-amber-400 hover:via-yellow-300 hover:to-amber-400 text-gray-900 font-bold px-8 py-3 rounded-full cinzel-font text-lg transition-all transform hover:scale-105 shadow-xl pulse-animation disabled:opacity-50 disabled:cursor-not-allowed"> 🎴 Open Treasure Chest </button>
+     </div><!-- Result Card Display -->
+     <div id="result-area" class="hidden">
+      <div class="text-center">
+       <h3 class="pirate-font text-2xl text-amber-300 mb-4">🎉 You Got!</h3>
+       <div id="result-card" class="inline-block"></div>
+      </div>
+     </div><!-- Drop Rates -->
+     <div class="bg-gray-800/60 rounded-xl p-4 border border-amber-500/30 mt-8">
+      <h3 class="pirate-font text-xl text-amber-300 text-center mb-4">📊 Drop Rates</h3>
+      <div class="grid grid-cols-5 gap-2 text-center text-sm">
+       <div class="bg-gray-700/50 p-2 rounded">
+        <div class="text-gray-300">
+         Common
+        </div>
+        <div class="text-white font-bold">
+         60%
+        </div>
+       </div>
+       <div class="bg-blue-900/50 p-2 rounded">
+        <div class="text-blue-300">
+         Rare
+        </div>
+        <div class="text-white font-bold">
+         25%
+        </div>
+       </div>
+       <div class="bg-purple-900/50 p-2 rounded">
+        <div class="text-purple-300">
+         Epic
+        </div>
+        <div class="text-white font-bold">
+         10%
+        </div>
+       </div>
+       <div class="bg-amber-900/50 p-2 rounded">
+        <div class="text-amber-300">
+         Legendary
+        </div>
+        <div class="text-white font-bold">
+         4%
+        </div>
+       </div>
+       <div class="bg-red-900/50 p-2 rounded">
+        <div class="text-red-300">
+         Mythic
+        </div>
+        <div class="text-white font-bold">
+         1%
+        </div>
+       </div>
+      </div>
+     </div>
+    </div><!-- Shop Page -->
+    <div id="shop-page" class="hidden max-w-4xl mx-auto">
+     <h2 class="pirate-font text-3xl text-amber-300 text-center mb-8">💰 Earn Coins</h2><!-- Quest Section -->
+     <div class="mb-8">
+      <h3 class="pirate-font text-2xl text-amber-300 mb-4">⚔️ Daily Quests</h3>
+      <div id="quests-container" class="grid grid-cols-1 md:grid-cols-2 gap-4"><!-- Quests will render here -->
+      </div>
+     </div><!-- Faucet Section -->
+     <div class="mb-8 bg-gradient-to-r from-blue-900/60 to-blue-800/60 rounded-xl p-6 border-2 border-blue-500/50">
+      <h3 class="pirate-font text-2xl text-blue-300 mb-2">🚰 Get Free tBNB</h3>
+      <p class="text-gray-300 mb-4">Claim free testnet BNB from the official faucet to test the game</p><a href="https://www.bnbchain.org/en/testnet-faucet" target="_blank" rel="noopener noreferrer" class="inline-block bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-400 hover:to-blue-500 text-white font-bold px-8 py-3 rounded-full cinzel-font transition-all transform hover:scale-105 shadow-lg"> 🌐 Go to BNB Testnet Faucet </a>
+      <p class="text-gray-400 text-sm mt-3">💡 Tip: You'll receive 0.5-1 tBNB instantly. This is enough for 500-1000 card pulls!</p>
+     </div><!-- Mainnet Info -->
+     <div class="bg-gradient-to-r from-amber-900/60 to-amber-800/60 rounded-xl p-6 border-2 border-amber-500/50">
+      <h3 class="pirate-font text-2xl text-amber-300 mb-2">🏴‍☠️ Coming Soon: Real BNB Trading</h3>
+      <p class="text-gray-300 mb-4">When we launch on mainnet, you'll be able to use real BNB to pull cards, trade on marketplace, and participate in battles!</p>
+      <div class="grid grid-cols-2 gap-4 text-sm">
+       <div class="bg-gray-700/50 p-3 rounded">
+        <div class="text-amber-300 font-bold">
+         Phase 2
+        </div>
+        <div class="text-gray-400">
+         Card Fusion
+        </div>
+       </div>
+       <div class="bg-gray-700/50 p-3 rounded">
+        <div class="text-amber-300 font-bold">
+         Phase 3
+        </div>
+        <div class="text-gray-400">
+         PvP Battles
+        </div>
+       </div>
+       <div class="bg-gray-700/50 p-3 rounded">
+        <div class="text-amber-300 font-bold">
+         Phase 4
+        </div>
+        <div class="text-gray-400">
+         NFT &amp; Marketplace
+        </div>
+       </div>
+       <div class="bg-gray-700/50 p-3 rounded">
+        <div class="text-amber-300 font-bold">
+         Phase 5
+        </div>
+        <div class="text-gray-400">
+         Mainnet Launch
+        </div>
+       </div>
+      </div>
+     </div>
+    </div><!-- Collection Page -->
+    <div id="collection-page" class="hidden max-w-6xl mx-auto">
+     <!-- Collection Header -->
+     <div class="bg-gray-800/60 rounded-xl p-4 border border-amber-500/30 mb-6">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+       <h2 class="pirate-font text-2xl text-amber-300">📚 My Collection</h2>
+       <div class="flex flex-wrap items-center gap-3">
+        <!-- Search --> <input type="text" id="search-input" placeholder="🔍 Search cards..." class="bg-gray-700 border border-amber-500/30 rounded-lg px-3 py-2 text-sm text-white placeholder-gray-400 focus:outline-none focus:border-amber-500"> <!-- Sort --> <select id="sort-select" class="bg-gray-700 border border-amber-500/30 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-500"> <option value="newest">Newest First</option> <option value="oldest">Oldest First</option> <option value="power-high">Power (High-Low)</option> <option value="power-low">Power (Low-High)</option> <option value="rarity">Rarity</option> </select> <!-- Filter --> <select id="rarity-filter" class="bg-gray-700 border border-amber-500/30 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-500"> <option value="all">All Rarities</option> <option value="mythic">Mythic</option> <option value="legendary">Legendary</option> <option value="epic">Epic</option> <option value="rare">Rare</option> <option value="common">Common</option> </select>
+       </div>
+      </div><!-- Collection Stats -->
+      <div class="flex flex-wrap gap-4 mt-4 text-sm">
+       <span class="text-gray-300">Total: <span id="collection-total" class="text-white font-bold">0</span></span> <span class="text-gray-400">|</span> <span class="text-gray-500">Common: <span id="count-common" class="text-gray-300">0</span></span> <span class="text-blue-400">Rare: <span id="count-rare" class="text-blue-300">0</span></span> <span class="text-purple-400">Epic: <span id="count-epic" class="text-purple-300">0</span></span> <span class="text-amber-400">Legendary: <span id="count-legendary" class="text-amber-300">0</span></span> <span class="text-red-400">Mythic: <span id="count-mythic" class="text-red-300">0</span></span>
+      </div>
+     </div><!-- Cards Grid -->
+     <div id="collection-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 scrollbar-thin">
+      <!-- Cards will be rendered here -->
+     </div><!-- Empty State -->
+     <div id="empty-collection" class="hidden text-center py-16">
+      <div class="text-6xl mb-4">
+       📦
+      </div>
+      <h3 class="pirate-font text-2xl text-amber-300 mb-2">No Cards Yet!</h3>
+      <p class="text-gray-400 mb-4">Open some treasure chests to start your collection!</p><button onclick="showPage('gacha')" class="bg-amber-500 hover:bg-amber-400 text-gray-900 font-bold px-6 py-2 rounded-full cinzel-font"> Go to Gacha </button>
+     </div>
+    </div><!-- Sell Page -->
+    <div id="sell-page" class="hidden max-w-6xl mx-auto">
+     <h2 class="pirate-font text-3xl text-amber-300 text-center mb-8">💰 Sell Your Cards</h2><!-- Sell Stats -->
+     <div class="bg-gray-800/60 rounded-xl p-4 border border-amber-500/30 mb-6">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+       <div class="flex gap-6 text-sm">
+        <span class="text-gray-300">Total Cards: <span id="sell-total" class="text-white font-bold">0</span></span> <span class="text-gray-400">|</span> <span class="text-gray-300">Selected: <span id="sell-selected" class="text-amber-300 font-bold">0</span></span> <span class="text-gray-400">|</span> <span class="text-green-300">Earnings: <span id="sell-total-price" class="text-green-400 font-bold">0.0000 tBNB</span></span>
+       </div><button onclick="sellAllSelected()" id="sell-confirm-btn" class="bg-green-600 hover:bg-green-500 text-white font-bold px-6 py-2 rounded-full cinzel-font disabled:opacity-50 disabled:cursor-not-allowed"> 🎯 Sell Selected </button>
+      </div>
+     </div><!-- Sell Grid -->
+     <div id="sell-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+      <!-- Cards will be rendered here -->
+     </div><!-- Empty State -->
+     <div id="empty-sell" class="hidden text-center py-16">
+      <div class="text-6xl mb-4">
+       📦
+      </div>
+      <h3 class="pirate-font text-2xl text-amber-300 mb-2">No Cards to Sell!</h3>
+      <p class="text-gray-400 mb-4">Pull some cards first from the Gacha page</p><button onclick="showPage('gacha')" class="bg-amber-500 hover:bg-amber-400 text-gray-900 font-bold px-6 py-2 rounded-full cinzel-font"> Go to Gacha </button>
+     </div>
+    </div>
+   </main><!-- Footer -->
+   <footer class="bg-gray-900/80 border-t-2 border-amber-500/30 px-4 py-3 text-center">
+    <p class="text-gray-500 text-sm cinzel-font">🏴‍☠️ Pirate Card Gacha © 2024 | BNB Testnet | <a href="https://www.bnbchain.org/en/testnet-faucet" target="_blank" rel="noopener noreferrer" class="text-amber-400 hover:text-amber-300">Get Free tBNB</a></p>
+   </footer>
+  </div><!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-4 right-4 bg-gray-800 border border-amber-500 rounded-lg px-4 py-3 shadow-xl transform translate-y-full opacity-0 transition-all duration-300 z-50">
+   <p id="toast-message" class="text-white text-sm"></p>
+  </div>
+  <script>
+    // ========== GAME DATA ==========
+    const CHARACTERS = [
+      { name: "Luffy", emoji: "🏴‍☠️" },
+      { name: "Zoro", emoji: "⚔️" },
+      { name: "Sanji", emoji: "🔥" },
+      { name: "Nami", emoji: "🌊" },
+      { name: "Robin", emoji: "🌸" },
+      { name: "Shanks", emoji: "🍺" },
+      { name: "Ace", emoji: "🔥" },
+      { name: "Kaido", emoji: "🐉" },
+      { name: "Big Mom", emoji: "🍰" },
+      { name: "Law", emoji: "💀" },
+      { name: "Mihawk", emoji: "🗡️" },
+      { name: "Sabo", emoji: "🎩" },
+      { name: "Blackbeard", emoji: "🕳️" },
+      { name: "Whitebeard", emoji: "⚓" },
+      { name: "Yamato", emoji: "🐺" },
+      { name: "Katakuri", emoji: "🍩" },
+      { name: "Doflamingo", emoji: "🦩" },
+      { name: "Jinbe", emoji: "🐋" },
+      { name: "Crocodile", emoji: "🐊" },
+      { name: "Enel", emoji: "⚡" }
+    ];
+    
+    const FORMS = [
+      { name: "Base", multiplier: 1, color: "#9ca3af" },
+      { name: "Gear 2", multiplier: 1.2, color: "#ef4444" },
+      { name: "Gear 3", multiplier: 1.4, color: "#f97316" },
+      { name: "Gear 4", multiplier: 1.8, color: "#8b5cf6" },
+      { name: "Gear 5", multiplier: 3, color: "#fbbf24" },
+      { name: "Awakened", multiplier: 2, color: "#10b981" },
+      { name: "Dark Mode", multiplier: 1.5, color: "#1f2937" },
+      { name: "Flame Mode", multiplier: 1.6, color: "#dc2626" },
+      { name: "Haki Master", multiplier: 2.2, color: "#4f46e5" },
+      { name: "Final Form", multiplier: 2.5, color: "#ec4899" }
+    ];
+    
+    const RARITIES = [
+      { name: "Common", rate: 60, multiplier: 1, color: "#9ca3af", bgClass: "rarity-common", sellPrice: 0.02 },
+      { name: "Rare", rate: 25, multiplier: 2, color: "#3b82f6", bgClass: "rarity-rare", sellPrice: 0.08 },
+      { name: "Epic", rate: 10, multiplier: 3, color: "#8b5cf6", bgClass: "rarity-epic", sellPrice: 0.32 },
+      { name: "Legendary", rate: 4, multiplier: 5, color: "#f59e0b", bgClass: "rarity-legendary", sellPrice: 1.2 },
+      { name: "Mythic", rate: 1, multiplier: 10, color: "#ef4444", bgClass: "rarity-mythic", sellPrice: 4 }
+    ];
+    
+    const SKILLS = [
+      "Gomu Gomu no Pistol", "Three Sword Style", "Diable Jambe", "Thunderbolt Tempo",
+      "Clutch", "Divine Departure", "Fire Fist", "Thunder Bagua", "Soul Pocus",
+      "Room", "Black Blade", "Dragon Claw", "Black Hole", "Quake Punch",
+      "Thunder Clap", "Power Mochi", "Overheat", "Fish-Man Karate", "Desert Spada", "El Thor"
+    ];
+    
+    // ========== APP STATE ==========
+    let walletConnected = false;
+    let walletAddress = "";
+    let balance = 0;
+    let myCards = [];
+    let myQuests = [];
+    let currentPage = "gacha";
+    let isGachaAnimating = false;
+    let selectedForSale = new Set();
+    
+    const QUESTS = [
+      { id: "defeat_10", name: "Defeat 10 Enemies", description: "Win 10 battles", reward: 0.0005, icon: "⚔️" },
+      { id: "collect_5", name: "Collect 5 Cards", description: "Pull 5 new cards", reward: 0.0005, icon: "🎴" },
+      { id: "daily_login", name: "Daily Login", description: "Log in every day", reward: 0.0003, icon: "🌅" },
+      { id: "power_100k", name: "Reach 100k Power", description: "Get total power to 100k", reward: 0.001, icon: "⚡" },
+      { id: "collect_rare", name: "Collect Rare Card", description: "Get any Rare or better", reward: 0.0005, icon: "💎" },
+      { id: "legendary_find", name: "Find Legendary", description: "Pull a Legendary card", reward: 0.002, icon: "🌟" }
+    ];
+    
+    // ========== DEFAULT CONFIG ==========
+    const defaultConfig = {
+      game_title: "🏴‍☠️ Pirate Card Gacha",
+      gacha_button_text: "🎴 Open Treasure Chest",
+      background_color: "#0c1929",
+      accent_color: "#fbbf24",
+      text_color: "#ffffff",
+      card_border_color: "#f59e0b",
+      secondary_color: "#1f2937",
+      font_family: "Cinzel",
+      font_size: 16
+    };
+    
+    // ========== SDK INITIALIZATION ==========
+    async function initApp() {
+      // Initialize Element SDK
+      if (window.elementSdk) {
+        window.elementSdk.init({
+          defaultConfig,
+          onConfigChange: async (config) => {
+            document.getElementById('game-title').textContent = config.game_title || defaultConfig.game_title;
+            document.getElementById('gacha-button').textContent = config.gacha_button_text || defaultConfig.gacha_button_text;
+            
+            const fontFamily = config.font_family || defaultConfig.font_family;
+            document.querySelectorAll('.cinzel-font').forEach(el => {
+              el.style.fontFamily = `${fontFamily}, serif`;
+            });
+            
+            const fontSize = config.font_size || defaultConfig.font_size;
+            document.documentElement.style.fontSize = `${fontSize}px`;
+          },
+          mapToCapabilities: (config) => ({
+            recolorables: [
+              {
+                get: () => config.background_color || defaultConfig.background_color,
+                set: (value) => { config.background_color = value; window.elementSdk.setConfig({ background_color: value }); }
+              },
+              {
+                get: () => config.secondary_color || defaultConfig.secondary_color,
+                set: (value) => { config.secondary_color = value; window.elementSdk.setConfig({ secondary_color: value }); }
+              },
+              {
+                get: () => config.text_color || defaultConfig.text_color,
+                set: (value) => { config.text_color = value; window.elementSdk.setConfig({ text_color: value }); }
+              },
+              {
+                get: () => config.accent_color || defaultConfig.accent_color,
+                set: (value) => { config.accent_color = value; window.elementSdk.setConfig({ accent_color: value }); }
+              },
+              {
+                get: () => config.card_border_color || defaultConfig.card_border_color,
+                set: (value) => { config.card_border_color = value; window.elementSdk.setConfig({ card_border_color: value }); }
+              }
+            ],
+            borderables: [],
+            fontEditable: {
+              get: () => config.font_family || defaultConfig.font_family,
+              set: (value) => { config.font_family = value; window.elementSdk.setConfig({ font_family: value }); }
+            },
+            fontSizeable: {
+              get: () => config.font_size || defaultConfig.font_size,
+              set: (value) => { config.font_size = value; window.elementSdk.setConfig({ font_size: value }); }
+            }
+          }),
+          mapToEditPanelValues: (config) => new Map([
+            ["game_title", config.game_title || defaultConfig.game_title],
+            ["gacha_button_text", config.gacha_button_text || defaultConfig.gacha_button_text]
+          ])
+        });
+      }
+      
+      // Initialize Data SDK
+      if (window.dataSdk) {
+        const result = await window.dataSdk.init({
+          onDataChanged: (data) => {
+            myCards = data;
+            updateStats();
+            if (currentPage === 'collection') {
+              renderCollection();
+            }
+          }
+        });
+        
+        if (!result.isOk) {
+          showToast("Failed to initialize data storage", "error");
+        }
+      }
+      
+      // Setup event listeners
+      setupEventListeners();
+    }
+    
+    // ========== WALLET FUNCTIONS ==========
+    async function connectWallet() {
+      if (typeof window.ethereum === 'undefined') {
+        showToast("Please install MetaMask to play!", "error");
+        window.open('https://metamask.io/download/', '_blank');
+        return;
+      }
+      
+      try {
+        // Request account access
+        const accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
+        walletAddress = accounts[0];
+        
+        // Switch to BNB Testnet
+        try {
+          await window.ethereum.request({
+            method: 'wallet_switchEthereumChain',
+            params: [{ chainId: '0x61' }] // BNB Testnet chainId
+          });
+        } catch (switchError) {
+          // If the chain is not added, add it
+          if (switchError.code === 4902) {
+            await window.ethereum.request({
+              method: 'wallet_addEthereumChain',
+              params: [{
+                chainId: '0x61',
+                chainName: 'BNB Smart Chain Testnet',
+                nativeCurrency: { name: 'tBNB', symbol: 'tBNB', decimals: 18 },
+                rpcUrls: ['https://data-seed-prebsc-1-s1.binance.org:8545'],
+                blockExplorerUrls: ['https://testnet.bscscan.com']
+              }]
+            });
+          }
+        }
+        
+        // Get balance
+        const balanceHex = await window.ethereum.request({
+          method: 'eth_getBalance',
+          params: [walletAddress, 'latest']
+        });
+        balance = parseInt(balanceHex, 16) / 1e18;
+        
+        walletConnected = true;
+        updateWalletUI();
+        showToast("Wallet connected successfully! 🎉", "success");
+        
+        // Listen for account changes
+        window.ethereum.on('accountsChanged', handleAccountsChanged);
+        window.ethereum.on('chainChanged', () => window.location.reload());
+        
+      } catch (error) {
+        console.error("Wallet connection error:", error);
+        showToast("Failed to connect wallet", "error");
+      }
+    }
+    
+    function handleAccountsChanged(accounts) {
+      if (accounts.length === 0) {
+        walletConnected = false;
+        walletAddress = "";
+        balance = 0;
+        updateWalletUI();
+        showToast("Wallet disconnected", "info");
+      } else {
+        walletAddress = accounts[0];
+        connectWallet();
+      }
+    }
+    
+    function updateWalletUI() {
+      const indicator = document.getElementById('wallet-indicator');
+      const text = document.getElementById('wallet-text');
+      const status = document.getElementById('wallet-status');
+      const connectBtn = document.getElementById('connect-wallet');
+      const balanceEl = document.getElementById('balance');
+      
+      if (walletConnected) {
+        indicator.classList.remove('bg-red-500');
+        indicator.classList.add('bg-green-500');
+        text.textContent = `${walletAddress.slice(0, 6)}...${walletAddress.slice(-4)}`;
+        status.classList.add('wallet-connected');
+        connectBtn.textContent = '✅ Connected';
+        connectBtn.disabled = true;
+        balanceEl.textContent = `${balance.toFixed(4)} tBNB`;
+      } else {
+        indicator.classList.remove('bg-green-500');
+        indicator.classList.add('bg-red-500');
+        text.textContent = 'Not Connected';
+        status.classList.remove('wallet-connected');
+        connectBtn.textContent = '🦊 Connect MetaMask';
+        connectBtn.disabled = false;
+        balanceEl.textContent = '0.00 tBNB';
+      }
+    }
+    
+    // ========== GACHA FUNCTIONS ==========
+    function rollRarity() {
+      const roll = Math.random() * 100;
+      let cumulative = 0;
+      
+      for (const rarity of RARITIES) {
+        cumulative += rarity.rate;
+        if (roll <= cumulative) {
+          return rarity;
+        }
+      }
+      return RARITIES[0];
+    }
+    
+    function generateCard() {
+      const character = CHARACTERS[Math.floor(Math.random() * CHARACTERS.length)];
+      const form = FORMS[Math.floor(Math.random() * FORMS.length)];
+      const rarity = rollRarity();
+      const skill = SKILLS[Math.floor(Math.random() * SKILLS.length)];
+      
+      const basePower = Math.floor(Math.random() * 1000) + 500;
+      const power = Math.floor(basePower * rarity.multiplier * form.multiplier);
+      
+      return {
+        card_id: `card_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
+        character: character.name,
+        form: form.name,
+        rarity: rarity.name,
+        power: power,
+        image: `${character.emoji}`,
+        obtained_at: new Date().toISOString()
+      };
+    }
+    
+    async function openGacha() {
+      if (isGachaAnimating) return;
+      
+      if (!walletConnected) {
+        showToast("Please connect your wallet first!", "warning");
+        return;
+      }
+      
+      if (balance < 0.001) {
+        showToast("Not enough tBNB! Get free tokens from the faucet.", "error");
+        return;
+      }
+      
+      if (myCards.length >= 999) {
+        showToast("Card limit reached (999)! Please delete some cards.", "warning");
+        return;
+      }
+      
+      isGachaAnimating = true;
+      const gachaBtn = document.getElementById('gacha-button');
+      gachaBtn.disabled = true;
+      gachaBtn.textContent = "Opening...";
+      
+      // Shake animation
+      const chest = document.getElementById('treasure-chest');
+      chest.classList.add('shake-animation');
+      
+      // Create particles
+      createParticles();
+      
+      // Generate card
+      const newCard = generateCard();
+      
+      // Simulate blockchain transaction delay
+      await new Promise(resolve => setTimeout(resolve, 1500));
+      
+      // Save to Data SDK
+      if (window.dataSdk) {
+        const result = await window.dataSdk.create(newCard);
+        if (!result.isOk) {
+          showToast("Failed to save card!", "error");
+          isGachaAnimating = false;
+          gachaBtn.disabled = false;
+          gachaBtn.textContent = window.elementSdk?.config?.gacha_button_text || defaultConfig.gacha_button_text;
+          chest.classList.remove('shake-animation');
+          return;
+        }
+      } else {
+        myCards.push(newCard);
+      }
+      
+      // Update balance (simulated)
+      balance -= 0.001;
+      document.getElementById('balance').textContent = `${balance.toFixed(4)} tBNB`;
+      
+      // Show result
+      chest.classList.remove('shake-animation');
+      showResult(newCard);
+      
+      // Reset button
+      setTimeout(() => {
+        isGachaAnimating = false;
+        gachaBtn.disabled = false;
+        gachaBtn.textContent = window.elementSdk?.config?.gacha_button_text || defaultConfig.gacha_button_text;
+      }, 2000);
+    }
+    
+    function createParticles() {
+      const container = document.getElementById('particles-container');
+      container.innerHTML = '';
+      
+      for (let i = 0; i < 20; i++) {
+        const particle = document.createElement('div');
+        particle.className = 'particle';
+        particle.style.left = `${Math.random() * 100}%`;
+        particle.style.top = `${Math.random() * 100}%`;
+        particle.style.animationDelay = `${Math.random() * 0.5}s`;
+        particle.style.background = ['#ffd700', '#ff6b6b', '#4ecdc4', '#45b7d1'][Math.floor(Math.random() * 4)];
+        container.appendChild(particle);
+      }
+      
+      setTimeout(() => { container.innerHTML = ''; }, 1500);
+    }
+    
+    function showResult(card) {
+      const resultArea = document.getElementById('result-area');
+      const resultCard = document.getElementById('result-card');
+      
+      resultArea.classList.remove('hidden');
+      resultCard.innerHTML = createCardHTML(card, true);
+      
+      // Special effects for rare cards
+      if (card.rarity === 'Legendary') {
+        showToast("🌟 LEGENDARY CARD! 🌟", "legendary");
+      } else if (card.rarity === 'Mythic') {
+        showToast("🔥 MYTHIC CARD!!! 🔥", "mythic");
+      }
+      
+      updateStats();
+    }
+    
+    function createCardHTML(card, animate = false) {
+      const rarity = RARITIES.find(r => r.name === card.rarity);
+      const form = FORMS.find(f => f.name === card.form);
+      
+      let animationClass = animate ? 'card-flip-animation' : '';
+      let rarityAnimation = '';
+      
+      if (card.rarity === 'Legendary') {
+        rarityAnimation = 'legendary-animation';
+      } else if (card.rarity === 'Mythic') {
+        rarityAnimation = 'mythic-animation';
+      }
+      
+      return `
+        <div class="relative ${animationClass} ${rarityAnimation} w-48 bg-gradient-to-br ${rarity.bgClass} rounded-xl border-4 shadow-2xl overflow-hidden" style="border-color: ${rarity.color}">
+          <div class="card-shine"></div>
+          
+          <!-- Card Header -->
+          <div class="bg-black/30 px-3 py-2">
+            <div class="flex justify-between items-center">
+              <span class="text-xs font-bold px-2 py-1 rounded" style="background: ${rarity.color}; color: ${rarity.name === 'Common' ? '#1f2937' : '#fff'}">
+                ${card.rarity}
+              </span>
+              <span class="text-xs text-white/80">⚡ ${card.power.toLocaleString()}</span>
+            </div>
+          </div>
+          
+          <!-- Card Image -->
+          <div class="p-4 text-center">
+            <div class="text-6xl mb-2">${card.image}</div>
+            <h4 class="pirate-font text-lg text-gray-800">${card.character}</h4>
+            <p class="text-sm font-bold" style="color: ${form?.color || '#666'}">${card.form}</p>
+          </div>
+          
+          <!-- Card Footer -->
+          <div class="bg-black/20 px-3 py-2 text-center">
+            <span class="text-xs text-gray-700">Power: ${card.power.toLocaleString()}</span>
+          </div>
+        </div>
+      `;
+    }
+    
+    // ========== COLLECTION FUNCTIONS ==========
+    function renderCollection() {
+      const grid = document.getElementById('collection-grid');
+      const emptyState = document.getElementById('empty-collection');
+      
+      let filteredCards = [...myCards];
+      
+      // Apply search filter
+      const searchQuery = document.getElementById('search-input').value.toLowerCase();
+      if (searchQuery) {
+        filteredCards = filteredCards.filter(card => 
+          card.character.toLowerCase().includes(searchQuery) ||
+          card.form.toLowerCase().includes(searchQuery) ||
+          card.rarity.toLowerCase().includes(searchQuery)
+        );
+      }
+      
+      // Apply rarity filter
+      const rarityFilter = document.getElementById('rarity-filter').value;
+      if (rarityFilter !== 'all') {
+        filteredCards = filteredCards.filter(card => 
+          card.rarity.toLowerCase() === rarityFilter
+        );
+      }
+      
+      // Apply sort
+      const sortValue = document.getElementById('sort-select').value;
+      filteredCards.sort((a, b) => {
+        switch (sortValue) {
+          case 'newest':
+            return new Date(b.obtained_at) - new Date(a.obtained_at);
+          case 'oldest':
+            return new Date(a.obtained_at) - new Date(b.obtained_at);
+          case 'power-high':
+            return b.power - a.power;
+          case 'power-low':
+            return a.power - b.power;
+          case 'rarity':
+            const rarityOrder = ['Mythic', 'Legendary', 'Epic', 'Rare', 'Common'];
+            return rarityOrder.indexOf(a.rarity) - rarityOrder.indexOf(b.rarity);
+          default:
+            return 0;
+        }
+      });
+      
+      if (filteredCards.length === 0) {
+        grid.innerHTML = '';
+        emptyState.classList.remove('hidden');
+      } else {
+        emptyState.classList.add('hidden');
+        grid.innerHTML = filteredCards.map((card, index) => `
+          <div class="slide-up" style="animation-delay: ${index * 0.05}s">
+            ${createCardHTML(card)}
+            <button onclick="deleteCard('${card.__backendId || card.card_id}')" 
+              class="w-full mt-2 bg-red-600 hover:bg-red-500 text-white text-xs py-1 rounded transition-colors">
+              🗑️ Delete
+            </button>
+          </div>
+        `).join('');
+      }
+      
+      updateCollectionStats();
+    }
+    
+    async function deleteCard(cardId) {
+      const card = myCards.find(c => (c.__backendId || c.card_id) === cardId);
+      if (!card) return;
+      
+      // Two-step confirmation
+      const deleteBtn = event.target;
+      if (deleteBtn.dataset.confirming !== 'true') {
+        deleteBtn.dataset.confirming = 'true';
+        deleteBtn.textContent = '⚠️ Confirm?';
+        deleteBtn.classList.add('bg-orange-600');
+        setTimeout(() => {
+          deleteBtn.dataset.confirming = 'false';
+          deleteBtn.textContent = '🗑️ Delete';
+          deleteBtn.classList.remove('bg-orange-600');
+        }, 3000);
+        return;
+      }
+      
+      deleteBtn.disabled = true;
+      deleteBtn.textContent = 'Deleting...';
+      
+      if (window.dataSdk && card.__backendId) {
+        const result = await window.dataSdk.delete(card);
+        if (!result.isOk) {
+          showToast("Failed to delete card", "error");
+          deleteBtn.disabled = false;
+          deleteBtn.textContent = '🗑️ Delete';
+          return;
+        }
+      } else {
+        myCards = myCards.filter(c => c.card_id !== cardId);
+      }
+      
+      showToast("Card deleted!", "info");
+      updateStats();
+      renderCollection();
+    }
+    
+    function updateCollectionStats() {
+      const counts = {
+        common: 0,
+        rare: 0,
+        epic: 0,
+        legendary: 0,
+        mythic: 0
+      };
+      
+      myCards.forEach(card => {
+        const rarity = card.rarity.toLowerCase();
+        if (counts.hasOwnProperty(rarity)) {
+          counts[rarity]++;
+        }
+      });
+      
+      document.getElementById('collection-total').textContent = myCards.length;
+      document.getElementById('count-common').textContent = counts.common;
+      document.getElementById('count-rare').textContent = counts.rare;
+      document.getElementById('count-epic').textContent = counts.epic;
+      document.getElementById('count-legendary').textContent = counts.legendary;
+      document.getElementById('count-mythic').textContent = counts.mythic;
+    }
+    
+    // ========== UI FUNCTIONS ==========
+    function showPage(page) {
+      currentPage = page;
+      
+      // Update nav buttons
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.remove('active');
+        btn.classList.add('bg-gray-700');
+      });
+      document.querySelector(`[data-page="${page}"]`).classList.add('active');
+      document.querySelector(`[data-page="${page}"]`).classList.remove('bg-gray-700');
+      
+      // Show/hide pages
+      document.getElementById('gacha-page').classList.toggle('hidden', page !== 'gacha');
+      document.getElementById('shop-page').classList.toggle('hidden', page !== 'shop');
+      document.getElementById('collection-page').classList.toggle('hidden', page !== 'collection');
+      document.getElementById('sell-page').classList.toggle('hidden', page !== 'sell');
+      
+      if (page === 'collection') {
+        renderCollection();
+      } else if (page === 'shop') {
+        renderShop();
+      } else if (page === 'sell') {
+        renderSellPage();
+      }
+    }
+    
+    function updateStats() {
+      document.getElementById('card-count').textContent = myCards.length;
+      const totalPower = myCards.reduce((sum, card) => sum + card.power, 0);
+      document.getElementById('total-power').textContent = totalPower.toLocaleString();
+    }
+    
+    function showToast(message, type = 'info') {
+      const toast = document.getElementById('toast');
+      const toastMessage = document.getElementById('toast-message');
+      
+      toastMessage.textContent = message;
+      
+      // Set color based on type
+      toast.className = 'fixed bottom-4 right-4 rounded-lg px-4 py-3 shadow-xl transform transition-all duration-300 z-50';
+      switch (type) {
+        case 'success':
+          toast.classList.add('bg-green-600', 'border', 'border-green-400');
+          break;
+        case 'error':
+          toast.classList.add('bg-red-600', 'border', 'border-red-400');
+          break;
+        case 'warning':
+          toast.classList.add('bg-yellow-600', 'border', 'border-yellow-400');
+          break;
+        case 'legendary':
+          toast.classList.add('bg-amber-600', 'border-2', 'border-amber-300');
+          break;
+        case 'mythic':
+          toast.classList.add('bg-gradient-to-r', 'from-red-600', 'to-purple-600', 'border-2', 'border-red-300');
+          break;
+        default:
+          toast.classList.add('bg-gray-800', 'border', 'border-amber-500');
+      }
+      
+      toast.classList.remove('translate-y-full', 'opacity-0');
+      toast.classList.add('translate-y-0', 'opacity-100');
+      
+      setTimeout(() => {
+        toast.classList.remove('translate-y-0', 'opacity-100');
+        toast.classList.add('translate-y-full', 'opacity-0');
+      }, 3000);
+    }
+    
+    function setupEventListeners() {
+      // Search input
+      document.getElementById('search-input').addEventListener('input', () => {
+        if (currentPage === 'collection') renderCollection();
+      });
+      
+      // Sort select
+      document.getElementById('sort-select').addEventListener('change', () => {
+        if (currentPage === 'collection') renderCollection();
+      });
+      
+      // Rarity filter
+      document.getElementById('rarity-filter').addEventListener('change', () => {
+        if (currentPage === 'collection') renderCollection();
+      });
+    }
+    
+    // ========== SHOP FUNCTIONS ==========
+    function renderShop() {
+      const container = document.getElementById('quests-container');
+      
+      // Load completed quests from localStorage
+      const completedQuests = JSON.parse(localStorage.getItem('completedQuests') || '[]');
+      
+      container.innerHTML = QUESTS.map(quest => {
+        const isCompleted = completedQuests.includes(quest.id);
+        return `
+          <div class="bg-gray-800/60 rounded-xl p-4 border-2 ${isCompleted ? 'border-green-500/50' : 'border-amber-500/30'} transition-all">
+            <div class="flex items-start justify-between mb-2">
+              <div>
+                <div class="text-3xl mb-1">${quest.icon}</div>
+                <h4 class="cinzel-font font-bold text-lg">${quest.name}</h4>
+                <p class="text-gray-400 text-sm">${quest.description}</p>
+              </div>
+              <div class="text-right">
+                <div class="text-amber-300 font-bold text-xl">+${(quest.reward * 1000).toFixed(0)}</div>
+                <div class="text-gray-500 text-xs">tBNB</div>
+              </div>
+            </div>
+            <button onclick="claimQuest('${quest.id}')" 
+              class="w-full ${isCompleted ? 'bg-green-600 hover:bg-green-500' : 'bg-gray-700 hover:bg-gray-600 opacity-50 cursor-not-allowed'} text-white py-2 rounded-lg cinzel-font text-sm font-bold transition-colors" 
+              ${isCompleted ? '' : 'disabled'}>
+              ${isCompleted ? '✅ Claim Reward' : '🔒 Complete First'}
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+    
+    function claimQuest(questId) {
+      const quest = QUESTS.find(q => q.id === questId);
+      if (!quest) return;
+      
+      const completedQuests = JSON.parse(localStorage.getItem('completedQuests') || '[]');
+      if (completedQuests.includes(questId)) {
+        // Already claimed, remove from completed
+        const index = completedQuests.indexOf(questId);
+        completedQuests.splice(index, 1);
+        localStorage.setItem('completedQuests', JSON.stringify(completedQuests));
+        showToast(`Quest reward claimed! +${(quest.reward).toFixed(4)} tBNB`, 'success');
+      } else {
+        showToast("Please complete this quest first!", "warning");
+        return;
+      }
+      
+      // Add reward to balance
+      balance += quest.reward;
+      document.getElementById('balance').textContent = `${balance.toFixed(4)} tBNB`;
+      
+      renderShop();
+    }
+    
+    // Simulate quest completion (for demo)
+    function completeQuest(questId) {
+      const completedQuests = JSON.parse(localStorage.getItem('completedQuests') || '[]');
+      if (!completedQuests.includes(questId)) {
+        completedQuests.push(questId);
+        localStorage.setItem('completedQuests', JSON.stringify(completedQuests));
+        renderShop();
+      }
+    }
+    
+    // ========== SELL FUNCTIONS ==========
+    function getCardSellPrice(rarity) {
+      const rarityData = RARITIES.find(r => r.name === rarity);
+      return rarityData ? rarityData.sellPrice : 0.00005;
+    }
+    
+    function renderSellPage() {
+      const grid = document.getElementById('sell-grid');
+      const emptyState = document.getElementById('empty-sell');
+      
+      if (myCards.length === 0) {
+        grid.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        document.getElementById('sell-total').textContent = '0';
+        return;
+      }
+      
+      emptyState.classList.add('hidden');
+      document.getElementById('sell-total').textContent = myCards.length;
+      
+      grid.innerHTML = myCards.map((card, index) => {
+        const cardId = card.__backendId || card.card_id;
+        const isSelected = selectedForSale.has(cardId);
+        const sellPrice = getCardSellPrice(card.rarity);
+        const rarity = RARITIES.find(r => r.name === card.rarity);
+        
+        return `
+          <div class="relative cursor-pointer select-none transition-all transform hover:scale-105" 
+            onclick="toggleCardForSale('${cardId}')"
+            style="animation-delay: ${index * 0.05}s" class="slide-up">
+            <div class="${isSelected ? 'ring-4 ring-green-400 scale-105' : ''} transition-all">
+              ${createCardHTML(card)}
+            </div>
+            <div class="absolute top-2 right-2 ${isSelected ? 'bg-green-500' : 'bg-gray-700'} rounded-full w-8 h-8 flex items-center justify-center border-2 border-white text-white font-bold text-sm">
+              ${isSelected ? '✓' : ''}
+            </div>
+            <div class="mt-2 text-center">
+              <div class="text-xs text-gray-300">Sell Price:</div>
+              <div class="text-sm font-bold text-green-400">${sellPrice.toFixed(5)} tBNB</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+      
+      updateSellStats();
+    }
+    
+    function toggleCardForSale(cardId) {
+      if (selectedForSale.has(cardId)) {
+        selectedForSale.delete(cardId);
+      } else {
+        selectedForSale.add(cardId);
+      }
+      renderSellPage();
+    }
+    
+    function updateSellStats() {
+      let totalPrice = 0;
+      selectedForSale.forEach(cardId => {
+        const card = myCards.find(c => (c.__backendId || c.card_id) === cardId);
+        if (card) {
+          totalPrice += getCardSellPrice(card.rarity);
+        }
+      });
+      
+      document.getElementById('sell-selected').textContent = selectedForSale.size;
+      document.getElementById('sell-total-price').textContent = totalPrice.toFixed(5) + ' tBNB';
+      
+      const sellBtn = document.getElementById('sell-confirm-btn');
+      sellBtn.disabled = selectedForSale.size === 0;
+    }
+    
+    async function sellAllSelected() {
+      if (selectedForSale.size === 0) {
+        showToast("Please select cards to sell!", "warning");
+        return;
+      }
+      
+      const sellBtn = document.getElementById('sell-confirm-btn');
+      sellBtn.disabled = true;
+      sellBtn.textContent = "Selling...";
+      
+      let totalEarnings = 0;
+      const cardsToDelete = [];
+      
+      // Calculate total earnings
+      selectedForSale.forEach(cardId => {
+        const card = myCards.find(c => (c.__backendId || c.card_id) === cardId);
+        if (card) {
+          totalEarnings += getCardSellPrice(card.rarity);
+          cardsToDelete.push(card);
+        }
+      });
+      
+      // Delete cards from data storage
+      for (const card of cardsToDelete) {
+        if (window.dataSdk && card.__backendId) {
+          const result = await window.dataSdk.delete(card);
+          if (!result.isOk) {
+            showToast("Failed to sell some cards", "error");
+            sellBtn.disabled = false;
+            sellBtn.textContent = "🎯 Sell Selected";
+            return;
+          }
+        } else {
+          myCards = myCards.filter(c => c.card_id !== card.card_id);
+        }
+      }
+      
+      // Add earnings to balance
+      balance += totalEarnings;
+      document.getElementById('balance').textContent = `${balance.toFixed(4)} tBNB`;
+      
+      // Clear selection
+      selectedForSale.clear();
+      
+      showToast(`🎉 Sold ${cardsToDelete.length} cards for ${totalEarnings.toFixed(5)} tBNB!`, "success");
+      
+      updateStats();
+      renderSellPage();
+      
+      sellBtn.disabled = false;
+      sellBtn.textContent = "🎯 Sell Selected";
+    }
+    
+    // ========== INITIALIZE ==========
+    initApp();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9d683d1972287336',t:'MTc3MjUzNjY4Ny4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
